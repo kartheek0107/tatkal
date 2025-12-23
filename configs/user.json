@@ -1,0 +1,7 @@
+{
+  "credentials": {
+    "username": "your_irctc_username",
+    "password": "your_irctc_password"
+  },
+  "passengers": []
+}
