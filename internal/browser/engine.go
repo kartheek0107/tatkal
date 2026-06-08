@@ -61,9 +61,11 @@ func handleRequestFast(ctx context.Context, ev *fetch.EventRequestPaused, debug 
 			strings.Contains(urlLower, "cloudflare") ||
 			strings.Contains(urlLower, "disha-gcp")
 
-		// MAXIMUM SPEED WHITELIST for allowed domains
+		// WHITELIST: Allow structural resources (CSS/fonts for layout, scripts for function)
 		isEssential := rt == network.ResourceTypeDocument ||
 			rt == network.ResourceTypeScript ||
+			rt == network.ResourceTypeStylesheet ||
+			rt == network.ResourceTypeFont ||
 			rt == network.ResourceTypeXHR ||
 			rt == network.ResourceTypeFetch ||
 			strings.Contains(urlLower, "captcha")
@@ -109,7 +111,10 @@ func FlushLogs() {
 // GetOptimizedBrowserOptions returns Chrome flags for maximum speed
 func GetOptimizedBrowserOptions(headless bool) []chromedp.ExecAllocatorOption {
 	return []chromedp.ExecAllocatorOption{
+		// Anti-detection
 		chromedp.Flag("disable-blink-features", "AutomationControlled"),
+
+		// Disable heavy subsystems
 		chromedp.Flag("disable-gpu", true),
 		chromedp.Flag("disable-extensions", true),
 		chromedp.Flag("disable-sync", true),
@@ -122,6 +127,20 @@ func GetOptimizedBrowserOptions(headless bool) []chromedp.ExecAllocatorOption {
 		chromedp.Flag("disable-dev-shm-usage", true),
 		chromedp.Flag("no-first-run", true),
 		chromedp.Flag("no-default-browser-check", true),
+
+		// Speed: network & rendering optimizations
+		chromedp.Flag("dns-prefetch-disable", false),              // keep DNS prefetch ON
+		chromedp.Flag("disable-background-timer-throttling", true), // don't throttle timers
+		chromedp.Flag("disable-backgrounding-occluded-windows", true),
+		chromedp.Flag("disable-renderer-backgrounding", true),
+		chromedp.Flag("disable-ipc-flooding-protection", true),   // faster IPC
+		chromedp.Flag("disable-client-side-phishing-detection", true),
+		chromedp.Flag("disable-component-update", true),
+		chromedp.Flag("metrics-recording-only", true),
+		chromedp.Flag("safebrowsing-disable-auto-update", true),
+		chromedp.Flag("process-per-site", true),                  // fewer renderer processes
+		chromedp.Flag("enable-features", "NetworkService,NetworkServiceInProcess"), // in-process networking
+
 		chromedp.Flag("headless", headless),
 	}
 }

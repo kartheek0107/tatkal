@@ -116,6 +116,13 @@ func HumanScroll(ctx context.Context, deltaY float64) error {
 	return nil
 }
 
+// ScrollIntoView scrolls an element into the viewport instantly using JS.
+// Much faster than animated smooth-scroll for automation.
+func ScrollIntoView(ctx context.Context, selector string) error {
+	return chromedp.Run(ctx, chromedp.Evaluate(
+		`document.querySelector('`+selector+`').scrollIntoView({block:'center',behavior:'instant'})`, nil))
+}
+
 // moveMouseNaturally moves mouse in a Bezier curve from start to end
 func moveMouseNaturally(ctx context.Context, startX, startY, endX, endY float64) error {
 	// Calculate control points for Bezier curve
@@ -214,53 +221,6 @@ func InitRandom() {
 	rand.Seed(time.Now().UnixNano())
 }
 
-// ============================================
-// EXAMPLE USAGE FOR IRCTC
-// ============================================
-
-// Example: Login to IRCTC with human-like behavior
-func ExampleIRCTCLogin(ctx context.Context, username, password string) error {
-	// Initialize random
-	InitRandom()
-
-	// Scroll to top (humans often do this)
-	if err := HumanScroll(ctx, -100); err != nil {
-		return err
-	}
-
-	WaitRandom(500, 1000)
-
-	// Click login button
-	if err := HumanClick(ctx, ".search_btn.loginText"); err != nil {
-		return err
-	}
-
-	WaitRandom(1000, 2000) // Wait for modal to appear
-
-	// Type username
-	if err := HumanType(ctx, "input[formcontrolname='userid']", username); err != nil {
-		return err
-	}
-
-	WaitRandom(300, 600)
-
-	// Type password
-	if err := HumanType(ctx, "input[formcontrolname='password']", password); err != nil {
-		return err
-	}
-
-	WaitRandom(500, 1000)
-
-	// Solve captcha here...
-
-	// Click submit
-	if err := HumanClick(ctx, "button[type='submit']"); err != nil {
-		return err
-	}
-
-	return nil
-}
-
 // FastClick - For Tatkal booking where speed > stealth
 func FastClick(ctx context.Context, selector string) error {
 	return chromedp.Run(ctx, chromedp.Click(selector, chromedp.ByQuery))
@@ -272,4 +232,29 @@ func FastType(ctx context.Context, selector, text string) error {
 		chromedp.Focus(selector, chromedp.ByQuery),
 		chromedp.SendKeys(selector, text, chromedp.ByQuery),
 	)
+}
+
+// JSSetValue sets a form input's value via JavaScript and dispatches
+// input+change events so Angular/React bindings pick it up.
+// This is the fastest way to fill a field — no keystroke simulation at all.
+func JSSetValue(ctx context.Context, selector, value string) error {
+	js := fmt.Sprintf(`(function(){
+		const el = document.querySelector('%s');
+		if(!el) return false;
+		const nativeSet = Object.getOwnPropertyDescriptor(
+			window.HTMLInputElement.prototype, 'value').set;
+		nativeSet.call(el, '%s');
+		el.dispatchEvent(new Event('input',  {bubbles:true}));
+		el.dispatchEvent(new Event('change', {bubbles:true}));
+		return true;
+	})()`, selector, value)
+
+	var ok bool
+	if err := chromedp.Run(ctx, chromedp.Evaluate(js, &ok)); err != nil {
+		return fmt.Errorf("JSSetValue %s: %w", selector, err)
+	}
+	if !ok {
+		return fmt.Errorf("JSSetValue: element not found: %s", selector)
+	}
+	return nil
 }

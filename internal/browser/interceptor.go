@@ -22,8 +22,6 @@ func SetupInterceptor(ctx context.Context) error {
 		network.Enable(),
 		fetch.Enable().WithPatterns([]*fetch.RequestPattern{
 			{URLPattern: "*", ResourceType: network.ResourceTypeImage},
-			{URLPattern: "*", ResourceType: network.ResourceTypeStylesheet},
-			{URLPattern: "*", ResourceType: network.ResourceTypeFont},
 			{URLPattern: "*", ResourceType: network.ResourceTypeMedia},
 		}),
 	)

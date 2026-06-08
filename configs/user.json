@@ -1,7 +1,23 @@
 {
-  "credentials": {
-    "username": "your_irctc_username",
-    "password": "your_irctc_password"
-  },
-  "passengers": []
+  "username": "kartheek0107",
+  "password": "Rmkmrmkm@2006",
+  "from": "NDLS",
+  "from_display": "NEW DELHI",
+  "to": "WL",
+  "to_display": "WARANGAL",
+  "date": "12-06-2026",
+  "train_no": "12724",
+  "train_name": "TELANGANA EXP",
+  "class": "SL",
+  "quota": "GENERAL",
+  "payment_method": "UPI",
+  "auto_select_passengers": true,
+  "passengers": [
+    {
+      "name": "Budime Kartheek",
+      "age": 19,
+      "gender": "M",
+      "berth": "LB"
+    }
+  ]
 }

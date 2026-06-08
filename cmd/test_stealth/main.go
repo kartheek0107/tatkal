@@ -57,11 +57,11 @@ func main() {
 	fmt.Println("\n📝 Request Log:")
 	browser.FlushLogs()
 
-	fmt.Printf("\n" + strings.Repeat("=", 50) + "\n")
+	fmt.Print("\n" + strings.Repeat("=", 50) + "\n")
 	fmt.Printf("✅ SUCCESS!\n")
 	fmt.Printf("📊 Page loaded in: %v\n", elapsed)
 	fmt.Printf("👀 Check browser - should show unstyled IRCTC page\n")
-	fmt.Printf(strings.Repeat("=", 50) + "\n\n")
+	fmt.Print(strings.Repeat("=", 50) + "\n\n")
 
 	// Try to find login button
 	var loginVisible bool
